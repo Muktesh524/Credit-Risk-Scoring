@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(python \"C:\\\\Users\\\\pulig\\\\OneDrive\\\\Documents\\\\Mase cap\\\\Credit Risk Scoring\\\\generate_msme_data.py\")",
+      "PowerShell(py *)"
+    ]
+  }
+}

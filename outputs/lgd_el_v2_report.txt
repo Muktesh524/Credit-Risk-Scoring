@@ -1,0 +1,230 @@
+
+==============================================================================
+  LENDINGKART MSME — WEEK 3 v2  (3 FIXES: CCF EAD · Downturn LGD · Logit Stress)
+==============================================================================
+
+  --- STEP 1: Load + 5-fold OOF PD (Bayesian calibrated) ---
+Loaded 60,000 rows × 21 cols
+Overall default rate : 9.585%
+  Running 5-fold OOF PD predictions...
+  OOF AUC (raw balanced)  : 0.8874
+  OOF PD mean (calibrated): 9.642%  target=9.585%
+  AUC post-calibration    : 0.8874  (monotone — same ranking)
+
+  --- STEP 2: Synthetic LGD targets for defaulted accounts ---
+  Defaulted: 5,751  |  LGD mean=68.64%  std=12.95 pp
+
+  --- STEP 3: Train LGD model — logit-OLS (RMSE → LGD_RESIDUAL_SIGMA) ---
+  LGD OOF R² = 0.2849  MAE = 8.66 pp  RMSE = 10.95 pp   ← LGD_RESIDUAL_SIGMA
+  Actual LGD mean: 68.64%   OOF mean: 69.65%
+  LGD_RESIDUAL_SIGMA set to 10.95 pp
+
+  LGD model coefficients (logit space):
+                    feature  coef_logit  abs_coef
+business_type_Manufacturing     -0.6284    0.6284
+         business_type_Tech     -0.5049    0.5049
+       business_type_Retail     -0.3227    0.3227
+               region_Other      0.2759    0.2759
+    outstanding_loans_count      0.1234    0.1234
+        bank_cheque_returns      0.1078    0.1078
+         region_Maharashtra     -0.0930    0.0930
+     business_type_Services     -0.0913    0.0913
+          loan_tenor_months     -0.0769    0.0769
+          region_Tamil Nadu     -0.0724    0.0724
+           region_Karnataka     -0.0638    0.0638
+           region_Telangana     -0.0571    0.0571
+          log10_loan_amount     -0.0547    0.0547
+             region_Gujarat     -0.0450    0.0450
+                cibil_proxy     -0.0064    0.0064
+                  dti_ratio     -0.0055    0.0055
+
+  --- STEP 4: Predict LGD for full portfolio ---
+  LGD mean = 66.47%  std = 7.42 pp
+
+  --- FIX 1: Compute CCF-adjusted EAD (default at 40% of tenor) ---
+  Mean CCF            : 62.15%
+  EAD original total  : Rs 6,268.56 Cr
+  EAD CCF-adjusted    : Rs 3,913.14 Cr  (-37.6%)
+
+  CCF by business_type (% of original loan outstanding at default):
+                 mean    std
+business_type               
+Agri          60.3000 4.3400
+Manufacturing 63.4400 1.5300
+Retail        61.6800 3.1600
+Services      62.4300 2.3000
+Tech          62.8100 1.9100
+
+  --- STEP 5: Compute EL + Risk Buckets (with CCF EAD) ---
+  Total EAD : Rs 3,913.14 Cr
+  Total EL  : Rs 255.09 Cr  (6.519% of CCF EAD)
+
+  --- FIX 2: Downturn LGD + 90% PI + Stage 3 ECL ---
+  LGD_RESIDUAL_SIGMA  : 10.95 pp  (OOF RMSE)
+  Mean LGD (point)    : 66.47%
+  Mean LGD (downturn) : 84.43%  (+17.96 pp)
+  Total EL_downturn   : Rs 323.56 Cr  (+27.4% vs point EL)
+  ECL Stage 3 (defaulted): Rs 337.17 Cr  (5,751 accounts)
+
+==============================================================================
+  STEP 6: PORTFOLIO EL BREAKDOWNS — CCF EAD + Point LGD
+==============================================================================
+
+  --- By RISK_BUCKET ---
+                 n    EAD_cr    EL_cr  avg_PD  avg_LGD  EL_pct
+risk_bucket                                                   
+Very High     7987  508.6300 161.0000 45.2400  70.6300 31.6530
+High          9992  644.1700  56.7500 13.0000  68.2300  8.8090
+Medium       19541 1275.6700  30.9700  3.6800  66.5400  2.4280
+Low          22480 1484.6700   6.3700  0.6800  64.1400  0.4290
+
+  --- By BUSINESS_TYPE ---
+                   n    EAD_cr   EL_cr  avg_PD  avg_LGD  EL_pct
+business_type                                                  
+Services       15631  978.9000 69.3800  9.6800  71.0800  7.0880
+Manufacturing  13144 1129.3000 66.9700  9.8800  56.7300  5.9310
+Retail         18125  926.8800 60.2400  9.3400  67.1700  6.4990
+Tech            4637  597.6600 37.4400  9.6000  60.1400  6.2650
+Agri            8463  280.4000 21.0600  9.8700  75.0200  7.5090
+
+  --- By REGION ---
+                    n    EAD_cr    EL_cr  avg_PD  avg_LGD  EL_pct
+region                                                           
+Telangana       27053 1755.6200 112.0500  9.4900  66.0900  6.3830
+Andhra Pradesh   7254  474.1000  31.4000  9.9800  67.2800  6.6230
+Karnataka        6077  396.4100  24.2600  9.2000  65.5300  6.1210
+Tamil Nadu       5396  352.9700  23.0500  9.6400  65.6400  6.5310
+Maharashtra      5813  379.0100  22.9000  9.0900  65.1200  6.0410
+Gujarat          4857  321.5800  21.1900  9.6900  66.2100  6.5880
+Other            3550  233.4500  20.2400 11.7200  73.0700  8.6690
+
+  --- By CIBIL BAND ---
+                n    EAD_cr    EL_cr  avg_PD  avg_LGD  EL_pct
+cibil_band                                                   
+Sub-600      5312  353.5000 117.0600 49.0600  69.2100 33.1160
+600-680     11854  780.2100  88.8500 17.0700  67.7500 11.3880
+680-740     14406  939.6400  34.0500  5.5200  66.7800  3.6230
+740-800     15677 1023.5800  12.3300  1.8600  65.7000  1.2050
+800+        12751  816.2100   2.8000  0.5500  64.7100  0.3430
+
+==============================================================================
+  FIX 3 + STEP 7: STRESS TEST — v1 Flat vs v2 Logit-Space (CCF EAD)
+==============================================================================
+
+  --- Side-by-side comparison (all scenarios) ---
+                  scenario  v1_avg_PD_pct  v2_avg_PD_pct  v1_avg_LGD_pct  v2_avg_LGD_pct  v1_EL_cr  v2_EL_cr  EL_delta_cr
+                  Baseline         9.6420         9.6420         66.4650         66.4650  255.0900  255.0900       0.0000
+         Adverse (+300bps)        12.3860        11.4520         71.4650         71.4650  352.0300  324.7600     -27.2600
+Severely Adverse (+500bps)        14.7840        13.4300         76.4650         76.4650  448.6900  406.3900     -42.3000
+
+  --- v2 stress detail: logit shock properties by CIBIL band ---
+  Sub-600       mean PD=49.06%  logit-adv=54.68% (+5.63pp)  flat-adv=63.77% (+14.72pp)
+  600-680       mean PD=17.07%  logit-adv=20.86% (+3.79pp)  flat-adv=22.19% (+5.12pp)
+  680-740       mean PD= 5.52%  logit-adv= 7.08% (+1.57pp)  flat-adv= 7.17% (+1.65pp)
+  740-800       mean PD= 1.86%  logit-adv= 2.43% (+0.57pp)  flat-adv= 2.41% (+0.56pp)
+  800+          mean PD= 0.55%  logit-adv= 0.72% (+0.17pp)  flat-adv= 0.71% (+0.16pp)
+
+==============================================================================
+  STEP 8: CAPITAL REQUIREMENTS — All Combinations
+==============================================================================
+                        method    ead_cr  std_rwa_cr  std_cap_cr  irb_K_mean  irb_rwa_cr  irb_cap_cr  ecl_stage1_cr  rwa_eff
+     v1 (orig EAD + point LGD) 6268.5560   4701.4170    376.1130      0.0730   5541.4660    443.3170       405.9700   1.1790
+           CCF EAD + point LGD 3913.1390   2934.8540    234.7880      0.0730   3462.1730    276.9740       255.0930   1.1800
+CCF EAD + downturn LGD (Basel) 3913.1390   2934.8540    234.7880      0.0930   4425.3350    354.0270       323.5620   1.5080
+
+  --- Capital stress: v2 logit scenarios (CCF EAD + Downturn LGD) ---
+                  scenario  avg_PD_pct  avg_LGD_pct    EL_cr  irb_rwa_cr  irb_cap_cr  ecl_stage1_cr
+                  Baseline      9.6420      66.4650 255.0900   3462.1700    276.9700       255.0900
+         Adverse (+300bps)     11.4520      71.4650 324.7600   3949.5100    315.9600       324.7600
+Severely Adverse (+500bps)     13.4300      76.4650 406.3900   4449.9100    355.9900       406.3900
+
+==============================================================================
+  STEP 9: BEFORE / AFTER — v1 vs v2 SUMMARY
+==============================================================================
+
+  METRIC                           v1 (original)   v2 (3 fixes)   Change
+  ─────────────────────────────────────────────────────────────────────────
+  Total EAD                       Rs  6268.6 Cr   Rs  3913.1 Cr   -37.6%
+  Mean CCF                         100.0%            62.2%         Fix 1 applied
+  Point EL (Baseline)             Rs   406.0 Cr   Rs   255.1 Cr   -37.2%
+  Downturn EL (Baseline)           —               Rs   323.6 Cr   Fix 2: new column
+  ECL Stage 3 (defaulted only)     —               Rs   337.2 Cr   Fix 2: new column
+  EL_point/EAD ratio               6.476%          6.519%           Same (PD×LGD unchanged)
+  Adverse EL (+300bps)            Rs   352.0 Cr   Rs   324.8 Cr   -7.7%
+  Severely Adverse EL (+500bps)   Rs   448.7 Cr   Rs   406.4 Cr   -9.4%
+  IRB Capital (Basel-correct)     Rs   443.3 Cr   Rs   354.0 Cr   -20.1%
+  ─────────────────────────────────────────────────────────────────────────
+  Note: EL/EAD ratio is IDENTICAL — the PD and LGD models are unchanged.
+  The EAD correction changes absolute Rupee amounts but not relative risk
+  ranking, approval decisions, or model performance metrics.
+
+
+  --- STEP 10: Save scored CSV v2 ---
+  Saved: C:\Users\pulig\OneDrive\Documents\Mase cap\Credit Risk Scoring\data\msme_loans_scored_final.csv  (60,000 rows × 23 cols)
+
+==============================================================================
+  REGULATORY ALIGNMENT — WHAT CHANGED AND WHY
+==============================================================================
+
+  FIX 1 — AMORTISATION-ADJUSTED EAD (Basel II §474 / RBI IRACP)
+    "EAD should reflect the exposure at the time of default."
+    Old EAD = origination balance (100% of loan).
+    New EAD = CCF × origination balance (mean CCF = 62.2%).
+    Impact: All absolute EL, ECL, and RWA figures now consistent with
+    Basel's definition. The EL/EAD ratio is unchanged — this is purely
+    an absolute-amount correction, not a model change.
+
+  FIX 2 — DOWNTURN LGD (Basel II §468 / RBI IRACP Appendix 5)
+    "Banks must estimate LGD appropriate for an economic downturn."
+    LGD_downturn = LGD + 1.645 × 10.95 pp = LGD + 18.01 pp.
+    IRB capital now uses LGD_downturn — the 95th-percentile LGD.
+    Ind AS 109 Stage 3 ECL uses LGD_downturn × EAD for specific impairment.
+    Stage 2 lifetime ECL requires term-structure PD (Week 4).
+
+  FIX 3 — LOGIT-SPACE STRESS (RBI Stress Testing MD 2020 Annex 2)
+    RBI expects stress scenarios to reflect "plausible shocks consistent
+    with historical precedent." Flat PD multipliers do not satisfy this
+    because they violate the [0,1] probability bound at high PDs and
+    cannot be derived from a macroeconomic factor model.
+    Logit-space additive shocks (derived from Vasicek one-factor model)
+    are the correct representation: logit(PD') = logit(PD) + δ,
+    where δ = ΔGDP × sensitivity. This is what Basel IRBA stress testing
+    and ECB DFAST methodologies use.
+
+  WHAT DID NOT CHANGE
+    PD model (Week 2 LogReg) — unchanged.
+    LGD model (logit-OLS) — unchanged.
+    Risk ranking of accounts — unchanged (CCF is monotone with loan_amount;
+    does not re-rank). Feature importance — unchanged.
+    Week 2 approval strategy and P&L simulation — directionally identical;
+    rerun if absolute ₹ figures needed for board presentation.
+
+
+==============================================================================
+  WEEK 3 v2 — FINAL HEADLINE
+==============================================================================
+
+  LGD MODEL  : OOF R²=0.2849  "
+               MAE=8.66pp  "
+               RMSE(=sigma)=10.95pp
+
+  PORTFOLIO (CCF EAD, point LGD)
+    EAD (original)   Rs   6268.56 Cr
+    EAD (CCF adj.)   Rs   3913.14 Cr     (mean CCF 62.2%)
+    EL (point)       Rs    255.09 Cr     (6.519% of EAD)
+    EL (downturn)    Rs    323.56 Cr     (+26.8% vs point)
+    ECL Stage 3      Rs    337.17 Cr     (5,751 defaulted accounts)
+
+  STRESS (logit-space, CCF EAD, point LGD)
+    Baseline         Rs    255.09 Cr
+    Adverse(+300bps) Rs    324.76 Cr   (+27.3%)
+    Severe (+500bps) Rs    406.39 Cr   (+59.3%)
+
+  CAPITAL (Basel III — CCF EAD)
+    Std. approach    Rs    376.11 Cr  (v1 reference)
+    IRB pt. LGD      Rs    276.97 Cr
+    IRB DT LGD(*)    Rs    354.03 Cr  (*Basel-correct)
+    v1 IRB (wrong EAD) Rs  443.32 Cr  ← overstated
+
+  SCORED CSV : C:\Users\pulig\OneDrive\Documents\Mase cap\Credit Risk Scoring\data\msme_loans_scored_final.csv
+  REPORT     : C:\Users\pulig\OneDrive\Documents\Mase cap\Credit Risk Scoring\outputs\lgd_el_v2_report.txt

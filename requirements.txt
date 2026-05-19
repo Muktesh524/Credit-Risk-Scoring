@@ -1,0 +1,11 @@
+# Lendingkart MSME Credit Risk Scoring System
+# Exact versions used in development (Python 3.13.1, Windows 11)
+# Install: py -m pip install -r requirements.txt
+
+numpy==2.4.0
+pandas==2.3.3
+scipy==1.17.1
+scikit-learn==1.8.0
+matplotlib==3.10.9
+seaborn==0.13.2
+shap==0.51.0

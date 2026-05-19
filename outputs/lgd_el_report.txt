@@ -1,0 +1,247 @@
+
+==============================================================================
+  LENDINGKART MSME CREDIT RISK — WEEK 3 (LGD + EL + STRESS TESTING)
+==============================================================================
+
+  --- STEP 1: Load dataset and re-score Week 2 PD model (5-fold OOF) ---
+Loaded 60,000 rows × 21 cols from msme_loans_60k_v2.csv
+Overall default rate : 9.585%
+  Computing 5-fold cross-validated PD predictions on full 60k...
+  OOF AUC (ranking) : 0.8874
+  OOF PD mean (raw, class-balanced): 31.480%  actual DR: 9.585%
+  OOF PD mean (calibrated to base rate): 9.642%  (prior shift = -2.2442)
+  AUC preserved post-calibration : 0.8874  (monotone transform — ranking identical)
+  Production model fit on full 60k complete
+
+  --- STEP 2: Generate synthetic LGD targets for defaulted accounts ---
+  Defaulted accounts: 5,751
+  Actual LGD mean : 68.64%
+  Actual LGD std  : 12.95 pp
+  Actual LGD min/median/max : 17.9% / 70.3% / 96.6%
+
+  Actual LGD by business_type (defaulted accounts):
+               count  mean_pct  std_pct
+business_type                          
+Agri             952   76.0500   9.6500
+Services        1493   72.5200  10.7600
+Retail          1756   68.8700  11.9900
+Tech             387   62.4900  13.0500
+Manufacturing   1163   59.3000  12.9100
+
+  Actual LGD by region (defaulted accounts):
+                count  mean_pct
+region                         
+Other             447   74.6200
+Andhra Pradesh    739   69.5400
+Gujarat           511   68.2300
+Telangana        2472   68.0900
+Tamil Nadu        537   67.7300
+Karnataka         545   67.5200
+Maharashtra       500   67.3600
+
+  --- STEP 3: Train LGD model — logit-OLS (fractional response) ---
+  Computing 5-fold OOF LGD predictions...
+  LGD OOF R² (in LGD space) : 0.2849
+  LGD OOF R² (in logit space): 0.2886
+  LGD OOF MAE                : 8.66 pp
+  LGD OOF RMSE               : 10.95 pp
+  Actual LGD mean: 68.64%   OOF mean: 69.65%
+
+  LGD model coefficients (logit space):
+                    feature  coef_logit_space  abs_coef  intercept_logit
+business_type_Manufacturing           -0.6284    0.6284           1.1654
+         business_type_Tech           -0.5049    0.5049           1.1654
+       business_type_Retail           -0.3227    0.3227           1.1654
+               region_Other            0.2759    0.2759           1.1654
+    outstanding_loans_count            0.1234    0.1234           1.1654
+        bank_cheque_returns            0.1078    0.1078           1.1654
+         region_Maharashtra           -0.0930    0.0930           1.1654
+     business_type_Services           -0.0913    0.0913           1.1654
+          loan_tenor_months           -0.0769    0.0769           1.1654
+          region_Tamil Nadu           -0.0724    0.0724           1.1654
+           region_Karnataka           -0.0638    0.0638           1.1654
+           region_Telangana           -0.0571    0.0571           1.1654
+          log10_loan_amount           -0.0547    0.0547           1.1654
+             region_Gujarat           -0.0450    0.0450           1.1654
+                cibil_proxy           -0.0064    0.0064           1.1654
+                  dti_ratio           -0.0055    0.0055           1.1654
+
+  --- STEP 4: Predict LGD for entire 60k portfolio ---
+  Predicted LGD mean (60k) : 66.47%
+  Predicted LGD std  (60k) : 7.42 pp
+
+  --- STEP 5: Compute Expected Loss = PD × LGD × EAD + assign Risk Buckets ---
+  Total EAD : ₹6,268.56 Cr
+  Total EL  : ₹405.97 Cr (6.476% of EAD)
+  Mean PD   : 9.642%
+  Mean LGD  : 66.465%
+
+==============================================================================
+  STEP 6: PORTFOLIO EL BREAKDOWNS
+==============================================================================
+
+  --- By RISK BUCKET ---
+                 n    EAD_cr    EL_cr  avg_PD  avg_LGD  EL_pct
+risk_bucket                                                   
+Very High     7987  807.8200 255.6700 45.2400  70.6300 31.6490
+High          9992 1027.3500  90.4700 13.0000  68.2300  8.8060
+Medium       19541 2042.6100  49.5800  3.6800  66.5400  2.4270
+Low          22480 2390.7800  10.2600  0.6800  64.1400  0.4290
+
+  --- By BUSINESS TYPE ---
+                   n    EAD_cr    EL_cr  avg_PD  avg_LGD  EL_pct
+business_type                                                   
+Services       15631 1568.4000 110.3800  9.6800  71.0800  7.0380
+Manufacturing  13144 1780.4300 104.5500  9.8800  56.7300  5.8720
+Retail         18125 1502.8000  97.0300  9.3400  67.1700  6.4570
+Tech            4637  951.1700  59.1300  9.6000  60.1400  6.2170
+Agri            8463  465.7600  34.8700  9.8700  75.0200  7.4880
+
+  --- By REGION ---
+                    n    EAD_cr    EL_cr  avg_PD  avg_LGD  EL_pct
+region                                                           
+Telangana       27053 2813.1900 178.4200  9.4900  66.0900  6.3420
+Andhra Pradesh   7254  758.7100  49.8800  9.9800  67.2800  6.5750
+Karnataka        6077  634.7600  38.6600  9.2000  65.5300  6.0910
+Tamil Nadu       5396  564.8000  36.6000  9.6400  65.6400  6.4800
+Maharashtra      5813  608.0600  36.3800  9.0900  65.1200  5.9820
+Gujarat          4857  514.8300  33.7600  9.6900  66.2100  6.5570
+Other            3550  374.2000  32.2700 11.7200  73.0700  8.6240
+
+  --- By CIBIL BAND ---
+                n    EAD_cr    EL_cr  avg_PD  avg_LGD  EL_pct
+cibil_band                                                   
+Sub-600      5312  559.1100 185.4100 49.0600  69.2100 33.1630
+600-680     11854 1241.9400 141.6300 17.0700  67.7500 11.4040
+680-740     14406 1504.2800  54.5700  5.5200  66.7800  3.6280
+740-800     15677 1645.0400  19.8200  1.8600  65.7000  1.2050
+800+        12751 1318.1900   4.5300  0.5500  64.7100  0.3440
+
+  --- CONCENTRATION RISK — Top 20 highest-EL accounts ---
+ applicant_id  cibil_proxy business_type         region risk_bucket  PD_pct  LGD_pct  EL_lakh  EAD_lakh
+        47980          538          Tech    Maharashtra   Very High 80.7700  62.7700  42.1800   83.1900
+        13278          517          Tech      Telangana   Very High 80.0500  62.8900  39.4700   78.3900
+        28437          491          Tech          Other   Very High 81.9700  71.8500  39.4300   66.9500
+        59030          580          Tech    Maharashtra   Very High 49.5500  58.2900  34.9700  121.0700
+        28925          580          Tech      Telangana   Very High 70.6300  64.2800  32.3800   71.3300
+        56891          746          Tech    Maharashtra   Very High 36.7200  66.1700  32.0100  131.7500
+          924          548          Tech      Telangana   Very High 75.6300  64.7100  29.8900   61.0800
+        51912          602          Tech      Telangana   Very High 38.8800  59.6600  28.8000  124.1200
+         5782          427          Tech      Telangana   Very High 94.8000  62.4200  27.3800   46.2800
+        26306          361          Tech      Telangana   Very High 95.6300  58.2000  26.8700   48.2800
+         7870          662          Tech      Telangana   Very High 50.4400  67.6000  26.4500   77.5700
+        17539          432 Manufacturing      Telangana   Very High 88.6200  56.7100  26.1500   52.0400
+        10454          508          Tech    Maharashtra   Very High 89.2400  63.1100  25.9800   46.1300
+        26135          497      Services Andhra Pradesh   Very High 91.1500  71.7400  25.7200   39.3300
+         6142          453 Manufacturing      Telangana   Very High 89.9500  62.4700  25.5500   45.4800
+        27067          523      Services      Telangana   Very High 80.3800  70.8500  24.6300   43.2500
+          966          633 Manufacturing     Tamil Nadu   Very High 72.1700  65.3500  24.5400   52.0400
+        27898          457        Retail     Tamil Nadu   Very High 86.7900  68.6600  24.2600   40.7200
+        31327          501      Services      Telangana   Very High 82.8500  76.9100  24.1100   37.8300
+         1755          506        Retail          Other   Very High 90.8700  76.1600  23.5800   34.0700
+
+==============================================================================
+  STEP 7: RBI STRESS TESTING — Baseline / Adverse / Severely Adverse
+==============================================================================
+                  scenario  avg_PD_pct  avg_LGD_pct  total_EL_cr  EL_pct_EAD
+                  Baseline      9.6420      66.4650     405.9700      6.4760
+         Adverse (+300bps)     12.3860      71.4650     560.2500      8.9370
+Severely Adverse (+500bps)     14.7840      76.4650     714.1300     11.3920
+  Adverse (+300bps)             Δ EL = ₹+154.28 Cr  (+38.0% vs baseline)
+  Severely Adverse (+500bps)    Δ EL = ₹+308.16 Cr  (+75.9% vs baseline)
+
+==============================================================================
+  STEP 8: BASEL III CAPITAL + IFRS 9 ECL — by Scenario
+==============================================================================
+                  scenario  total_ead_cr  std_rwa_cr  std_capital_cr  irb_K_mean  irb_rwa_cr  irb_capital_cr  rwa_efficiency  ecl_stage1_cr
+                  Baseline     6268.5560   4701.4170        376.1130      0.0730   5541.4710        443.3180          1.1790       405.9690
+         Adverse (+300bps)     6268.5560   4701.4170        376.1130      0.0810   6161.2950        492.9040          1.3110       560.2480
+Severely Adverse (+500bps)     6268.5560   4701.4170        376.1130      0.0890   6733.4790        538.6780          1.4320       714.1280
+
+  --- CAPITAL HEADROOM — Baseline vs Severely Adverse ---
+  IRB Capital — Baseline           : ₹443.32 Cr
+  IRB Capital — Severely Adverse   : ₹538.68 Cr
+  Additional capital under stress  : ₹95.36 Cr (+21.5%)
+  ECL increase  (Baseline → Severe): ₹308.16 Cr (+75.9%)
+
+  --- STEP 9: Save full portfolio scored CSV ---
+  Saved: C:\Users\pulig\OneDrive\Documents\Mase cap\Credit Risk Scoring\msme_loans_scored_with_el.csv  (60,000 rows)
+
+==============================================================================
+  STEP 10: REGULATORY ALIGNMENT — BASEL III + IND AS 109
+==============================================================================
+
+  BASEL III CAPITAL ADEQUACY (RBI BCAR — Basel III Capital Regulations)
+    • Standardized approach: 75% RW × EAD × 8% = 6% of EAD held as capital
+      Portfolio standardized capital  : ₹376.11 Cr
+    • IRB Foundation : K calculated using Basel SME correlation formula
+      Portfolio IRB capital (baseline): ₹443.32 Cr
+      RWA efficiency (IRB/STD ratio)  : 1.179x
+      → IRB approach is capital-efficient when adopted (typical 0.6-0.9x of STD).
+
+  IND AS 109 / IFRS 9 EXPECTED CREDIT LOSS
+    • Stage 1 ECL (12-month PD × LGD × EAD) — baseline portfolio
+      = ₹405.97 Cr  (6.476% of EAD)
+    • Stage 2 ECL requires lifetime PD curve (term-structure modelling).
+      Use loan_tenor_months to derive cumulative PD across tenor — Week 4.
+    • Stage 3 ECL = LGD × EAD on defaulted (already 100% provisioned).
+
+  RBI STRESS TESTING (RBI Master Direction on Stress Testing — Annex 2)
+    • Adverse scenario (+300bps): EL rises 38.0%
+      → additional ₹154.28 Cr provisioning required
+    • Severely Adverse (+500bps): EL rises 75.9%
+      → additional ₹308.16 Cr provisioning required
+    • Capital buffer recommended (Pillar 2): 1.52% of book
+
+  BUSINESS IMPLICATIONS
+    • Concentration risk: top-quartile EL bucket holds disproportionate ECL.
+      Pricing must include EL premium of 6.48% min.
+    • Provisioning buffer: maintain ₹714.13 Cr ECL reserve to
+      survive severely adverse without breach of capital adequacy.
+    • Risk-based pricing: charge LGD-adjusted rate per business type. Agri loans
+      need ~300-400bps higher than Manufacturing for same risk-adjusted return.
+
+
+==============================================================================
+  WEEK 3 — FINAL HEADLINE SUMMARY
+==============================================================================
+
+  PORTFOLIO METRICS (Baseline)
+  ────────────────────────────
+    Accounts            : 60,000
+    Total EAD           : ₹6,268.56 Cr
+    Total EL (Baseline) : ₹405.97 Cr  (6.476% of EAD)
+    Mean PD             : 9.642%
+    Mean LGD            : 66.465%
+
+  LGD MODEL PERFORMANCE
+  ─────────────────────
+    OOF R² (LGD space)  : 0.2849
+    OOF MAE             : 8.66 pp
+    Model type          : Logit-OLS (fractional response)
+
+  STRESS TEST IMPACT
+  ──────────────────
+    Baseline EL          : ₹405.97 Cr
+    Adverse  (+300bps) EL: ₹560.25 Cr  (+38.0%)
+    Severe   (+500bps) EL: ₹714.13 Cr  (+75.9%)
+
+  CAPITAL REQUIREMENT (Baseline, Basel III)
+  ─────────────────────────────────────────
+    Standardized       : ₹376.11 Cr
+    IRB Foundation     : ₹443.32 Cr
+    IFRS 9 Stage 1 ECL : ₹405.97 Cr
+
+  RISK BUCKET DISTRIBUTION
+  ─────────────────────────
+                 n    EAD_cr    EL_cr  EL_pct
+risk_bucket                                  
+Very High     7987  807.8200 255.6700 31.6490
+High          9992 1027.3500  90.4700  8.8060
+Medium       19541 2042.6100  49.5800  2.4270
+Low          22480 2390.7800  10.2600  0.4290
+
+  FILES SAVED
+  ───────────
+    C:\Users\pulig\OneDrive\Documents\Mase cap\Credit Risk Scoring\msme_loans_scored_with_el.csv
+    C:\Users\pulig\OneDrive\Documents\Mase cap\Credit Risk Scoring\model_outputs/  (8 CSVs + 4 plots)

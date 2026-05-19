@@ -1,0 +1,19 @@
+feature,IV,label,pearson_r,spearman_r
+cibil_proxy,2.1794270553584547,SUSPICIOUS (check leakage),-0.4238,-0.3706
+interest_rate,1.838767583622709,SUSPICIOUS (check leakage),0.3959,0.3505
+dti_ratio,1.5652385316025519,SUSPICIOUS (check leakage),0.3508,0.3256
+utility_payment_history,0.6190887977623489,SUSPICIOUS (check leakage),-0.231,-0.2205
+bank_cheque_returns,0.5692541464307211,SUSPICIOUS (check leakage),0.2969,0.259
+outstanding_loans_count,0.27082713094712774,MEDIUM   (good predictor),0.1645,0.1521
+upi_transaction_velocity,0.2228535147235797,MEDIUM   (good predictor),-0.1345,-0.1352
+social_media_business_score,0.08775663770217897,WEAK     (use cautiously),-0.0879,-0.0844
+gst_turnover_ratio,0.08700495104040175,WEAK     (use cautiously),-0.0765,-0.0753
+emp_length_months,0.01875719499406932,DISCARD  (useless),-0.0389,-0.0383
+age,0.016593430060197627,DISCARD  (useless),-0.035,-0.0347
+region,0.010992139374553504,DISCARD  (useless),,
+business_type,0.00820601843216204,DISCARD  (useless),,
+loan_amount_inr,0.00601767780059377,DISCARD  (useless),0.0191,0.0192
+annual_income_inr,0.0043747632100883446,DISCARD  (useless),-0.0116,-0.0144
+loan_tenor_months,0.004091538395099294,DISCARD  (useless),-0.0164,-0.0162
+prev_loan_with_lk,0.0,DISCARD  (useless),-0.022,-0.022
+gst_anomaly_flag,0.0,DISCARD  (useless),0.0349,0.0349

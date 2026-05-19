@@ -1,0 +1,4 @@
+scenario,v1_avg_PD_pct,v2_avg_PD_pct,v1_avg_LGD_pct,v2_avg_LGD_pct,v1_EL_cr,v2_EL_cr,EL_delta_cr
+Baseline,9.642,9.642,66.465,66.465,255.09,255.09,0.0
+Adverse (+300bps),12.386,11.452,71.465,71.465,352.03,324.76,-27.26
+Severely Adverse (+500bps),14.784,13.43,76.465,76.465,448.69,406.39,-42.3

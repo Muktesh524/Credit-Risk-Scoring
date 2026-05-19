@@ -1,0 +1,4 @@
+method,ead_cr,std_rwa_cr,std_cap_cr,irb_K_mean,irb_rwa_cr,irb_cap_cr,ecl_stage1_cr,rwa_eff
+v1 (orig EAD + point LGD),6268.556,4701.417,376.113,0.073,5541.466,443.317,405.97,1.179
+CCF EAD + point LGD,3913.139,2934.854,234.788,0.073,3462.173,276.974,255.093,1.18
+CCF EAD + downturn LGD (Basel),3913.139,2934.854,234.788,0.093,4425.335,354.027,323.562,1.508

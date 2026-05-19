@@ -1,0 +1,10 @@
+feature,iv,keep
+cibil_proxy,2.1867694018186272,True
+dti_ratio,1.6017531039057245,True
+utility_payment_history,0.6315151167061184,True
+bank_cheque_returns,0.5702563061052943,True
+outstanding_loans_count,0.24718838436660762,True
+upi_transaction_velocity,0.21338662015028642,True
+social_media_business_score,0.09726850062049545,True
+gst_turnover_ratio,0.0835985331688677,True
+business_type,0.008045961696162826,False

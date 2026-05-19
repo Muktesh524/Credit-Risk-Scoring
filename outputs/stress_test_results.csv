@@ -1,0 +1,4 @@
+scenario,avg_PD_pct,avg_LGD_pct,total_EL_cr,EL_pct_EAD
+Baseline,9.642,66.465,405.97,6.476
+Adverse (+300bps),12.386,71.465,560.25,8.937
+Severely Adverse (+500bps),14.784,76.465,714.13,11.392
