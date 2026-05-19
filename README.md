@@ -42,38 +42,38 @@ characteristics. The system delivers:
 
 ## Key Results
 
-| Metric | Value | Threshold / Benchmark |
-|---|---|---|
-| Test AUC-ROC | **0.8859** | ≥ 0.80 ✓ (RBI MRM) |
-| Gini Coefficient | **0.7718** | > 0.60 ✓ |
-| KS Statistic | **0.6110** | > 0.40 ✓ |
-| 5-Fold CV AUC | **0.8880 ± 0.0058** | std < 0.02 ✓ (stable) |
-| Default rate at 85% approval | **3.90%** vs base 9.58% | **59.3% reduction** |
-| Defaults captured in declined 15% | **65.5%** | Lift = 4.4× |
-| Net P&L at 85% approval | **+₹19.8 Cr** | vs −₹38.4 Cr (no model) |
-| RoA-maximising operating point | 65% approval → **+₹26.9 Cr** | |
-| Portfolio EAD (CCF-adjusted) | **₹3,913 Cr** | from ₹6,269 Cr origination |
-| Stage 1 ECL (Ind AS 109, 12-month) | **₹255.1 Cr** (6.52% of EAD) | |
-| Downturn ECL | **₹323.6 Cr** | +26.8% buffer over point EL |
-| Stage 3 ECL (defaulted accounts) | **₹337.2 Cr** | 5,751 accounts, downturn LGD |
-| IRB Foundation Capital (Basel III) | **₹354.0 Cr** | vs Standardised ₹234.8 Cr |
-| Stressed EL — Adverse (+300 bps) | **₹324.8 Cr** | +27.3% vs baseline |
-| Stressed EL — Severely Adverse (+500 bps) | **₹406.4 Cr** | +59.3% vs baseline |
+| Metric                                     | Value                               | Threshold / Benchmark        |
+| ------------------------------------------ | ----------------------------------- | ---------------------------- |
+| Test AUC-ROC                               | **0.8859**                    | ≥ 0.80 ✓ (RBI MRM)         |
+| Gini Coefficient                           | **0.7718**                    | > 0.60 ✓                    |
+| KS Statistic                               | **0.6110**                    | > 0.40 ✓                    |
+| 5-Fold CV AUC                              | **0.8880 ± 0.0058**          | std < 0.02 ✓ (stable)       |
+| Default rate at 85% approval               | **3.90%** vs base 9.58%       | **59.3% reduction**    |
+| Defaults captured in declined 15%          | **65.5%**                     | Lift = 4.4×                 |
+| Net P&L at 85% approval                    | **+₹19.8 Cr**                | vs −₹38.4 Cr (no model)    |
+| RoA-maximising operating point             | 65% approval →**+₹26.9 Cr** |                              |
+| Portfolio EAD (CCF-adjusted)               | **₹3,913 Cr**                | from ₹6,269 Cr origination  |
+| Stage 1 ECL (Ind AS 109, 12-month)         | **₹255.1 Cr** (6.52% of EAD) |                              |
+| Downturn ECL                               | **₹323.6 Cr**                | +26.8% buffer over point EL  |
+| Stage 3 ECL (defaulted accounts)           | **₹337.2 Cr**                | 5,751 accounts, downturn LGD |
+| IRB Foundation Capital (Basel III)         | **₹354.0 Cr**                | vs Standardised ₹234.8 Cr   |
+| Stressed EL — Adverse (+300 bps)          | **₹324.8 Cr**                | +27.3% vs baseline           |
+| Stressed EL — Severely Adverse (+500 bps) | **₹406.4 Cr**                | +59.3% vs baseline           |
 
 ---
 
 ## Technology Stack
 
-| Layer | Technology |
-|---|---|
-| Language | Python 3.13 |
-| ML / Statistics | scikit-learn 1.8, NumPy, pandas, SciPy |
-| Explainability | SHAP 0.51 (LinearExplainer, summary + waterfall) |
-| Visualisation | Matplotlib, Seaborn (model plots); PowerBI Desktop (operational dashboard) |
-| Credit modelling | WoE/IV feature selection, Basel SME ρ-formula, Vasicek one-factor stress |
-| Calibration | Bayesian prior correction (class-balanced LogReg → actual base rate) |
-| Reporting | Model Card aligned to RBI MRM 2023 draft |
-| Environment | Windows 11 / PowerShell; all paths portable via `__file__` |
+| Layer            | Technology                                                                 |
+| ---------------- | -------------------------------------------------------------------------- |
+| Language         | Python 3.13                                                                |
+| ML / Statistics  | scikit-learn 1.8, NumPy, pandas, SciPy                                     |
+| Explainability   | SHAP 0.51 (LinearExplainer, summary + waterfall)                           |
+| Visualisation    | Matplotlib, Seaborn (model plots); PowerBI Desktop (operational dashboard) |
+| Credit modelling | WoE/IV feature selection, Basel SME ρ-formula, Vasicek one-factor stress  |
+| Calibration      | Bayesian prior correction (class-balanced LogReg → actual base rate)      |
+| Reporting        | Model Card aligned to RBI MRM 2023 draft                                   |
+| Environment      | Windows 11 / PowerShell; all paths portable via `__file__`               |
 
 ---
 
@@ -198,6 +198,7 @@ Credit Risk Scoring/
 ## How to Run
 
 ### Prerequisites
+
 ```bash
 py -m pip install -r requirements.txt
 ```
@@ -249,24 +250,24 @@ location, so the project can be cloned anywhere without editing constants.
 
 ### PD Model — `src/pd_model.py`
 
-| Item | Detail |
-|---|---|
-| Algorithm | Logistic Regression, L1 regularisation, SAGA solver |
-| Tuning | 5-fold StratifiedKFold GridSearchCV over C × penalty × solver |
-| Best params | C=1.0, L1, saga |
-| Class handling | `class_weight='balanced'` + Bayesian prior correction in logit space |
-| Features | 8 numeric (IV ≥ 0.02): cibil_proxy, dti_ratio, utility_payment_history, bank_cheque_returns, outstanding_loans_count, upi_transaction_velocity, social_media_business_score, gst_turnover_ratio |
-| Scorecard | WoE-based 300–850 (PDO=20, target 600 @ 50:1 good-to-bad odds) |
+| Item           | Detail                                                                                                                                                                                           |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Algorithm      | Logistic Regression, L1 regularisation, SAGA solver                                                                                                                                              |
+| Tuning         | 5-fold StratifiedKFold GridSearchCV over C × penalty × solver                                                                                                                                  |
+| Best params    | C=1.0, L1, saga                                                                                                                                                                                  |
+| Class handling | `class_weight='balanced'` + Bayesian prior correction in logit space                                                                                                                           |
+| Features       | 8 numeric (IV ≥ 0.02): cibil_proxy, dti_ratio, utility_payment_history, bank_cheque_returns, outstanding_loans_count, upi_transaction_velocity, social_media_business_score, gst_turnover_ratio |
+| Scorecard      | WoE-based 300–850 (PDO=20, target 600 @ 50:1 good-to-bad odds)                                                                                                                                  |
 
 ### LGD Model — `src/lgd_el_model.py`
 
-| Item | Detail |
-|---|---|
-| Algorithm | Logit-OLS: y = logit(LGD), OLS regression, sigmoid back-transform |
-| Training | Defaulted accounts only (5,751) |
+| Item         | Detail                                                                 |
+| ------------ | ---------------------------------------------------------------------- |
+| Algorithm    | Logit-OLS: y = logit(LGD), OLS regression, sigmoid back-transform      |
+| Training     | Defaulted accounts only (5,751)                                        |
 | Downturn LGD | point + 1.645 × 10.95 pp = point + 18.0 pp (Basel II §468, 95th-pct) |
-| 90% PI | [LGD − 18 pp, LGD + 18 pp] — Ind AS 109 range disclosure |
-| Stage 3 ECL | LGD_downturn × EAD for defaulted accounts |
+| 90% PI       | [LGD − 18 pp, LGD + 18 pp] — Ind AS 109 range disclosure             |
+| Stage 3 ECL  | LGD_downturn × EAD for defaulted accounts                             |
 
 ### EAD — Credit Conversion Factor
 
@@ -279,11 +280,11 @@ Basel reference:  §474 — "EAD should reflect the exposure at time of default"
 
 ### Stress Testing — Vasicek Logit-Additive
 
-| Scenario | Logit shock | LGD addition | Portfolio EL | vs Baseline |
-|---|---|---|---|---|
-| Baseline | — | — | ₹255.1 Cr | — |
-| Adverse (+300 bps) | +0.28 | +5 pp | ₹324.8 Cr | **+27.3%** |
-| Severely Adverse (+500 bps) | +0.55 | +10 pp | ₹406.4 Cr | **+59.3%** |
+| Scenario                    | Logit shock | LGD addition | Portfolio EL | vs Baseline      |
+| --------------------------- | ----------- | ------------ | ------------ | ---------------- |
+| Baseline                    | —          | —           | ₹255.1 Cr   | —               |
+| Adverse (+300 bps)          | +0.28       | +5 pp        | ₹324.8 Cr   | **+27.3%** |
+| Severely Adverse (+500 bps) | +0.55       | +10 pp       | ₹406.4 Cr   | **+59.3%** |
 
 ### Capital — Basel III IRB Foundation
 
@@ -299,14 +300,14 @@ IRB capital (downturn LGD, CCF EAD): **₹354.0 Cr** — Standardised (75% RW): 
 
 ## Regulatory Compliance
 
-| Framework | Coverage | Implementation |
-|---|---|---|
-| **RBI Digital Lending (Sep 2022)** | Transparency, decline reasons | WoE scorecard + SHAP waterfall per applicant |
-| **RBI Digital Lending (Sep 2022)** | Fair lending, DIR audit | Equalized-odds by region/business_type; per-group threshold mitigation |
-| **Basel III IRB Foundation (BCBS 128)** | PD, downturn LGD, CCF EAD, K formula | `pd_model.py`, `lgd_el_model.py` |
-| **Ind AS 109 / IFRS 9** | Stage 1 ECL (12-month), Stage 3 (defaulted) | `EL` and `ECL_stage3` in `msme_loans_scored_final.csv` |
-| **RBI Stress Testing MD (2020)** | Adverse + Severely Adverse scenarios | Vasicek logit-additive in `lgd_el_model.py` |
-| **RBI MRM Guidelines (2023 draft)** | Champion–Challenger, PSI, annual review | Documented in `docs/MODEL_GOVERNANCE.md` |
+| Framework                                     | Coverage                                    | Implementation                                                         |
+| --------------------------------------------- | ------------------------------------------- | ---------------------------------------------------------------------- |
+| **RBI Digital Lending (Sep 2022)**      | Transparency, decline reasons               | WoE scorecard + SHAP waterfall per applicant                           |
+| **RBI Digital Lending (Sep 2022)**      | Fair lending, DIR audit                     | Equalized-odds by region/business_type; per-group threshold mitigation |
+| **Basel III IRB Foundation (BCBS 128)** | PD, downturn LGD, CCF EAD, K formula        | `pd_model.py`, `lgd_el_model.py`                                   |
+| **Ind AS 109 / IFRS 9**                 | Stage 1 ECL (12-month), Stage 3 (defaulted) | `EL` and `ECL_stage3` in `msme_loans_scored_final.csv`           |
+| **RBI Stress Testing MD (2020)**        | Adverse + Severely Adverse scenarios        | Vasicek logit-additive in `lgd_el_model.py`                          |
+| **RBI MRM Guidelines (2023 draft)**     | Champion–Challenger, PSI, annual review    | Documented in `docs/MODEL_GOVERNANCE.md`                             |
 
 ---
 
@@ -314,12 +315,12 @@ IRB capital (downturn LGD, CCF EAD): **₹354.0 Cr** — Standardised (75% RW): 
 
 > *Add `screenshots/` folder after first PowerBI render and replace these placeholders.*
 
-| Page | What you see |
-|---|---|
-| **Overview** | KPI gauges (AUC, EL/EAD, mean PD/LGD), EL waterfall by risk bucket, approval-rate vs DR curve |
-| **Segmentation** | Region × Business heatmap, CIBIL × Business heatmap, LGD point/downturn bars, PD vs LGD bubble scatter |
-| **Stress Testing** | Rate-shock slider (0–500 bps), 3-scenario EL comparison, per-segment stressed EL, capital table |
-| **Scorecard** | Feature point-range rank, WoE-by-bin (feature selector), full scorecard table with DR% heatmap |
+| Page                     | What you see                                                                                             |
+| ------------------------ | -------------------------------------------------------------------------------------------------------- |
+| **Overview**       | KPI gauges (AUC, EL/EAD, mean PD/LGD), EL waterfall by risk bucket, approval-rate vs DR curve            |
+| **Segmentation**   | Region × Business heatmap, CIBIL × Business heatmap, LGD point/downturn bars, PD vs LGD bubble scatter |
+| **Stress Testing** | Rate-shock slider (0–500 bps), 3-scenario EL comparison, per-segment stressed EL, capital table         |
+| **Scorecard**      | Feature point-range rank, WoE-by-bin (feature selector), full scorecard table with DR% heatmap           |
 
 ```
 screenshots/01_overview.png
@@ -332,22 +333,8 @@ screenshots/04_scorecard.png
 
 ## Governance
 
-| Document | Location | Purpose |
-|---|---|---|
-| Model Card | `docs/MODEL_GOVERNANCE.md` | 13-section card covering methodology, validation, fairness, limitations, RACI, sign-off checklist, RBI/Basel/Ind AS alignment |
-| Resume bullets | `docs/RESUME_BULLETS.md` | LinkedIn/Naukri-ready quantified bullets + role-specific variants |
-| Interview Q&A | `docs/INTERVIEW_PREP.md` | 10 likely questions with CAR-format model answers (PD calibration, LGD features, CCF, stress, fairness, Ind AS 109) |
-
----
-
-## Author
-
-**Senior Credit Risk Quant** | CFA Charterholder | Lendingkart Finance Ltd
-📧 puligarmuktesh524@gmail.com
-
----
-
-## Licence
-
-Internal Lendingkart proprietary work. All data is synthetic — no PII or actual customer
-information is contained in this repository.
+| Document       | Location                     | Purpose                                                                                                                       |
+| -------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Model Card     | `docs/MODEL_GOVERNANCE.md` | 13-section card covering methodology, validation, fairness, limitations, RACI, sign-off checklist, RBI/Basel/Ind AS alignment |
+| Resume bullets | `docs/RESUME_BULLETS.md`   | LinkedIn/Naukri-ready quantified bullets + role-specific variants                                                             |
+| Interview Q&A  | `docs/INTERVIEW_PREP.md`   | 10 likely questions with CAR-format model answers (PD calibration, LGD features, CCF, stress, fairness, Ind AS 109)           |
