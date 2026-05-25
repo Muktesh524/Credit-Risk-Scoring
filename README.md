@@ -1,4 +1,4 @@
-# Lendingkart MSME Credit Risk Scoring System
+# MSME Credit Risk Scoring System
 
 > **End-to-end, production-grade credit risk pipeline for unsecured MSME term loans —
 > PD → LGD → EAD → Expected Loss → Capital provisioning —
